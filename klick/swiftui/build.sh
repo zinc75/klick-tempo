@@ -50,7 +50,8 @@ mkdir -p "$OUT"
 APP="$OUT/$APP_NAME.app"
 
 echo "[1/5] Compiling ($LABEL)"
-(cd "$PACKAGE" && swift build -c "$CONFIG" ${ARCHS[@]+"${ARCHS[@]}"} 2>&1 | grep -v -E '^([0-9]+%:|\[[0-9]+/[0-9]+\]|Building for|Compiling|Write|Emitting|Linking|Applying)') || true
+# Only the filter may find nothing: a failed compilation stops the script.
+(cd "$PACKAGE" && swift build -c "$CONFIG" ${ARCHS[@]+"${ARCHS[@]}"} 2>&1 | { grep -v -E '^([0-9]+%:|\[[0-9]+/[0-9]+\]|Building for|Compiling|Write|Emitting|Linking|Applying)' || true; })
 BIN=$(cd "$PACKAGE" && swift build -c "$CONFIG" ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)
 [ -x "$BIN/$PRODUCT" ] || { echo "error: $BIN/$PRODUCT was not built" >&2; exit 1; }
 
